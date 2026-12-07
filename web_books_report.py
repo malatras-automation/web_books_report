@@ -1,0 +1,135 @@
+"""
+web_books_report.py is a Python script that scrapes book listings from a web page,
+extracts title, price (£), and star rating (1★-5★), computes summary metrics and rating counts, 
+and exports an Excel report to books_report.xlsx with a star-rating distribution chart.
+"""
+
+# --- Imports ---
+import requests
+from bs4 import BeautifulSoup
+from openpyxl import Workbook
+from openpyxl.chart import BarChart, Reference
+from openpyxl.chart.label import DataLabelList
+from pathlib import Path
+
+URL = "https://books.toscrape.com/"
+
+response = requests.get(URL, timeout=10) 
+response.raise_for_status()
+
+response.encoding = "utf-8"
+html = response.text
+
+# --- Workbook Initialization ---
+report_wb_out = Workbook()
+report_ws_out = report_wb_out.active
+report_ws_out.append(["Title", "Price(£)", "Stars(★)"])
+
+soup = BeautifulSoup(html, "html.parser")
+
+books  = soup.find_all("article", class_="product_pod")
+
+star_map = {"One": 1, "Two": 2, "Three": 3, "Four": 4, "Five": 5}
+
+total = 0
+count = 0
+
+rating_counts = {1: 0, 2: 0, 3: 0, 4: 0, 5: 0}
+ 
+for book in books:
+    title = book.h3.a["title"]
+    price_text = book.find("p", class_="price_color").get_text()   
+    price = float(price_text.replace("£", ""))               
+    total = total + price
+    count = count + 1
+   
+    stars = None
+    star_tag = book.find(class_="star-rating")
+    if star_tag is not None:
+        for c in star_tag.get("class", []):
+            if c in star_map:
+                stars = star_map[c]
+            
+            
+    print(f"{title}: £{price:.2f}  ★ {stars}")
+
+    report_ws_out.append([title, price, stars])
+
+    if stars in rating_counts:
+        rating_counts[stars] += 1
+
+average = total / count
+
+# --- Terminal Summary ---
+print(f"books {count}")
+print(f"Total: £{total:.2f}")
+print(f"average: £{average:.2f}")
+
+   
+
+last_book_row = 1 + count
+for row in range(2, last_book_row + 1):
+    report_ws_out[f"B{row}"].number_format = "0.00"
+
+report_ws_out.append([])
+report_ws_out.append(["Total books:", count])
+report_ws_out.append(["Total (£)", round(total, 2)])
+report_ws_out.append(["Average(£)", round(average, 2)])
+report_ws_out.append(["5-star books:", rating_counts[5]])
+
+# --- Export to Excel ---
+report_ws_out.column_dimensions["A"].width = 85
+report_ws_out.column_dimensions["B"].width = 8
+report_ws_out.column_dimensions["C"].width = 8
+report_ws_out.column_dimensions["D"].width = 5
+report_ws_out.column_dimensions["E"].width = 6
+report_ws_out.column_dimensions["F"].width = 6
+report_ws_out.column_dimensions["G"].width = 4
+
+
+# --- Chart ---
+chart = BarChart()
+
+chart.y_axis.scaling.min = 0
+chart.varyColors = False
+chart.legend = None
+
+
+report_ws_out["E1"] = "Rating"
+report_ws_out["F1"] = "Books"
+
+for star_level in range(1, 6):
+    row_idx = star_level + 1  
+    report_ws_out[f"E{row_idx}"] = f"{star_level}★"
+    report_ws_out[f"F{row_idx}"] = rating_counts[star_level]
+
+
+data = Reference(report_ws_out, min_col=6, min_row=1, max_row=6)
+cats = Reference(report_ws_out, min_col=5,min_row=2, max_row=6)
+chart.add_data(data, titles_from_data=True)
+chart.set_categories(cats)
+
+chart.title = "Books by Star Rating"
+chart.x_axis.title = None
+chart.y_axis.title = "Number of Books"
+
+chart.x_axis.delete = False
+chart.y_axis.delete = False
+
+chart.title.overlay = False
+chart.y_axis.title.overlay = False
+
+chart.width = 18
+chart.height = 9
+
+chart.dataLabels = DataLabelList()
+chart.dataLabels.showVal = True
+chart.dataLabels.showSerName = False     
+chart.dataLabels.showCatName = False     
+chart.dataLabels.showLegendKey = False
+
+report_ws_out.add_chart(chart, "H2")
+
+output_file = Path("books_report.xlsx").resolve()
+report_wb_out.save(output_file)
+print(f"📊 Excel Report saved to: {output_file}")
