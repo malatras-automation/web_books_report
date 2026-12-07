@@ -1,4 +1,4 @@
-# Web-Books-Report
+# web_books_report
 Scrapes book listings from a web page, extracts title, price (£), and star rating (1★-5★), computes summary metrics and rating counts, and exports an Excel report to books_report.xlsx with a star-rating distribution chart.
 # What it does
 - Scrapes book listings from the target website (`books.toscrape.com`).
