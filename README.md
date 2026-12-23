@@ -6,12 +6,10 @@ Scrapes all book listings from `books.toscrape.com` across paginated pages, extr
 - Writes raw records to the `Books` sheet and aggregates KPIs, rating counts, and a `BarChart` to the `Summary` sheet.
 
 # Example output
-#![Report](web_books_report.PNG)
-
 ![Books sheet](books_sheet.PNG)
-![Summary sheet](summary_sheet.PNG)
-
 - **Books sheet:** 1,000 rows (`Title`, `Price(£)`, `Stars(★)`) formatted with two decimals on prices.
+
+![Summary sheet](summary_sheet.PNG)
 - **Summary sheet:** Total books (`1000`), total (`£35070.35`), average (`£35.07`), 5-star count (`196`), `1★–5★` distribution table, and `Books by Star Rating` chart.
 
 # How to run
