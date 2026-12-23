@@ -28,7 +28,7 @@ HTTP Requests & Error Handling, Pagination (while, urljoin, MAX_PAGES, time.slee
 - The target website (books.toscrape.com) is a sandbox site designed for web scraping practice.
 - Τhe script scrapes the full catalog (50 pages / 1,000 books on the current site) and stops early if MAX_PAGES is exceeded.
 - In localized Excel setups, decimals may display with a comma (e.g., 35,07) while underlying numeric values remain accurate.
-- In real projects, check the site's Terms of Service and robots.txt, and prefer an official API when available.
+- In some older Excel versions, prices may display without trailing zeros (e.g., 50.1 instead of 50.10); the underlying values are accurate.
 
 # Author
 Michalis Malatras, Electrical Engineer, learning Python for industrial automation
